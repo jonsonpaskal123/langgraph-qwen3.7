@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: ecommerce_db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: ecommerce
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+    # نام سرویس ما
+  open-webui:
+    # ایمیج رسمی Open WebUI
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: always
+    
+    # پورت‌ها: پورت 3000 سیستم شما به پورت 8080 داخل کانتینر وصل می‌شود
+    ports:
+      - "3000:8080"
+      
+    # متغیرهای محیطی (تنظیمات اولیه)
+    environment:
+      - WEBUI_AUTH=True # فعال کردن سیستم لاگین
+      
+    # ذخیره‌سازی دائمی داده‌ها (چت‌ها و تنظیمات با ری‌استارت پاک نمی‌شوند)
+    volumes:
+      - open-webui-data:/app/backend/data
+      
+    # 🌟 پل ارتباطی حیاتی برای اتصال به FastAPI روی سیستم اصلی
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+volumes:
+  pgdata:
+  open-webui-data:
